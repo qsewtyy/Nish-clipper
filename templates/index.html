@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ниш-клиппер — AI Game Highlights</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        /* Дополнительные стили страницы */
+        .video-info {
+            margin-top: 20px;
+            padding: 22px;
+            background: #10131b;
+            border: 1px solid #252b38;
+            border-radius: 14px;
+        }
+
+        .video-info h3 {
+            margin: 10px 0 18px;
+        }
+
+        .video-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .video-info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 15px;
+            background: #0b0d12;
+            border: 1px solid #252b38;
+            border-radius: 10px;
+            min-width: 0;
+        }
+
+        .video-info-item span {
+            color: #9299a8;
+            font-size: 13px;
+        }
+
+        .video-info-item strong {
+            color: #b5f36a;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .clips-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .clip-card {
+            min-width: 0;
+            padding: 16px;
+            background: #0b0d12;
+            border: 1px solid #252b38;
+            border-radius: 12px;
+        }
+
+        .clip-card h3 {
+            margin-top: 0;
+        }
+
+        .clip-card video {
+            display: block;
+            width: 100%;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #b5f36a;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+
+        .file-name {
+            display: block;
+            margin-top: 14px;
+            color: #b5f36a;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            overflow-wrap: anywhere;
+        }
+
+        .notice p {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 600px) {
+            .video-info-grid,
+            .clips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Верхняя панель -->
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="brand-icon">N</span>
+            <span>НИШ<span class="accent">-КЛИППЕР</span></span>
+        </a>
+
+        <span class="status">
+            <span class="dot"></span>
+            ЛОКАЛЬНАЯ СИСТЕМА
+        </span>
+    </header>
+
+    <main class="container">
+
+        <!-- Главный экран -->
+        <section class="hero">
+            <div class="eyebrow">AI-POWERED VIDEO ANALYSIS</div>
+
+            <h1>
+                Твои лучшие моменты.
+                <br>
+                <span>Без ручного монтажа.</span>
+            </h1>
+
+            <p class="subtitle">
+                Загрузи запись матча Counter-Strike 2.
+                Система проанализирует видео и подготовит
+                игровые моменты для создания клипов.
+            </p>
+        </section>
+
+        <!-- Загрузка видео -->
+        <section class="workspace">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">НОВЫЙ ПРОЕКТ</div>
+                    <h2>Загрузка матча</h2>
+                </div>
+
+                <span class="step-label">ШАГ 01 / 03</span>
+            </div>
+
+            <form
+                id="upload-form"
+                action="/upload"
+                method="post"
+                enctype="multipart/form-data"
+            >
+            <label class="upload-zone" for="video">
+                    <div class="upload-icon">↑</div>
+
+                    <h3>Выбери видео для загрузки</h3>
+
+                    <p>
+                        Нажми здесь и найди запись матча
+                        на своём компьютере
+                    </p>
+
+                    <span class="file-types">
+                        MP4 · AVI · MKV · MOV · WEBM
+                    </span>
+
+                    <input
+                        id="video"
+                        type="file"
+                        name="video"
+                        accept=".mp4,.avi,.mkv,.mov,.webm"
+                        required
+                    >
+
+                    <span id="file-name" class="file-name">
+                        Файл пока не выбран
+                    </span>
+                </label>
+
+                <button
+                    type="submit"
+                    id="submit-button"
+                    class="primary-button"
+                >
+                    Загрузить и проанализировать
+                    <span>→</span>
+                </button>
+
+                <p
+                    id="upload-status"
+                    role="status"
+                    style="display: none; color: #b5f36a; margin-top: 12px;"
+                >
+                    Видео отправляется на обработку. Не закрывай страницу.
+                </p>
+            </form>
+
+            <!-- Сообщение от сервера -->
+            {% if message %}
+            <div class="notice" role="status">
+                <strong>{{ message }}</strong>
+
+                {% if filename %}
+                <p>Файл: {{ filename }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Технические характеристики видео -->
+            {% if video_info %}
+            <div class="video-info">
+                <div class="eyebrow">ИНФОРМАЦИЯ О ФАЙЛЕ</div>
+
+                <h3>Характеристики видео</h3>
+
+                <div class="video-info-grid">
+                    <div class="video-info-item">
+                        <span>Разрешение</span>
+                        <strong>
+                            {{ video_info.width }} × {{ video_info.height }}
+                        </strong>
+                    </div>
+
+                    <div class="video-info-item">
+                        <span>Частота кадров</span>
+                        <strong>{{ video_info.fps }} FPS</strong>
+                    </div>
+
+                    <div class="video-info-item">
+                        <span>Количество кадров</span>
+                        <strong>{{ video_info.frame_count }}</strong>
+                    </div>
+
+                    <div class="video-info-item">
+                        <span>Длительность</span>
+                        <strong>{{ video_info.duration }} сек.</strong>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Возможности системы -->
+        <section class="features">
+            <article class="feature-card">
+                <span class="feature-number">01</span>
+                <h3>Загрузка видео</h3>
+                <p>Сохранение записи матча для дальнейшей обработки.</p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-number">02</span>
+                <h3>AI-детекция</h3>
+                <p>
+                    Анализ видеокадров с использованием
+                    компьютерного зрения.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-number">03</span>
+                <h3>Готовые клипы</h3>
+                <p>Просмотр и скачивание сформированных видеофрагментов.</p>
+            </article>
+        </section>
+
+        <!-- Результаты анализа -->
+        {% if clips %}
+        <section class="workspace" style="margin-top: 24px;">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">РЕЗУЛЬТАТЫ АНАЛИЗА</div>
+                    <h2>Твои лучшие моменты</h2>
+                </div>
+
+                <span class="step-label">ШАГ 03 / 03</span>
+            </div>
+
+            <div class="clips-grid">
+                {% for clip in clips %}
+                <article class="clip-card">
+                    <h3>Клип {{ loop.index }}</h3>
+
+                    <video controls preload="metadata">
+                        <source
+                            src="/clips/{{ clip }}"
+                            type="video/mp4"
+                        >
+                        Ваш браузер не поддерживает видео.
+                    </video>
+
+                    <a
+                        class="download-link"
+                        href="/clips/{{ clip }}"
+                        download
+                    >
+                        ⬇ Скачать клип
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Подвал -->
+        <footer>
+            НИШ-КЛИППЕР · ПРОЕКТ ИНТЕЛЛЕКТУАЛЬНОЙ ВИДЕОАНАЛИТИКИ
+        </footer>
+
+    </main>
+
+    <script>
+        // Получаем элементы формы
+        const videoInput = document.getElementById("video");
+        const fileName = document.getElementById("file-name");
+        const uploadForm = document.getElementById("upload-form");
+        const submitButton = document.getElementById("submit-button");
+        const uploadStatus = document.getElementById("upload-status");
+
+        // Показываем имя выбранного видео
+        videoInput.addEventListener("change", () => {
+            if (videoInput.files.length > 0) {
+                const file = videoInput.files[0];
+
+                fileName.textContent =
+                    "Выбран файл: " + file.name;
+            } else {
+                fileName.textContent = "Файл пока не выбран";
+            }
+        });
+
+        // Показываем сообщение при отправке формы
+        uploadForm.addEventListener("submit", (event) => {
+            if (!videoInput.files.length) {
+                event.preventDefault();
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Обработка...";
+            uploadStatus.style.display = "block";
+        });
+    </script>
+</body>
+</html>
